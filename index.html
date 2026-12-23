@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  
+  <!-- iPhone Home Screen Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PY-OS" />
+  <meta name="theme-color" content="#0a0c10" />
+  
+  <!-- Inline SVG App Icon for iPhone Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230a0c10'/%3E%3Crect x='12' y='12' width='156' height='156' rx='30' fill='none' stroke='%2322c55e' stroke-width='6'/%3E%3Ctext x='90' y='82' font-family='monospace' font-size='38' font-weight='bold' fill='%2322c55e' text-anchor='middle'%3EPY-OS%3C/text%3E%3Ctext x='90' y='125' font-family='monospace' font-size='24' fill='%2338bdf8' text-anchor='middle'%3E%3E_ v4%3C/text%3E%3C/svg%3E" />
+
+  <title>PY-OS v4.0 Mobile</title>
+
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --panel: #11151c;
+      --theme: #22c55e;
+      --cyan: #38bdf8;
+      --yellow: #facc15;
+      --red: #f87171;
+      --magenta: #e879f9;
+      --text: #e2e8f0;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Status Bar respecting iPhone Notch / Dynamic Island */
+    #status-bar {
+      padding: calc(env(safe-area-inset-top) + 8px) 14px 8px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      font-weight: bold;
+    }
+
+    /* Terminal Output Window */
+    #terminal {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .c-theme { color: var(--theme); }
+    .c-cyan { color: var(--cyan); }
+    .c-yellow { color: var(--yellow); }
+    .c-red { color: var(--red); }
+    .c-magenta { color: var(--magenta); }
+    .c-muted { color: var(--muted); }
+    .bold { font-weight: bold; }
+
+    /* Quick-Tap Command Bar for Mobile */
+    #quick-bar {
+      display: flex;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #0d1117;
+      border-top: 1px solid #1e293b;
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    #quick-bar::-webkit-scrollbar { display: none; }
+
+    .q-btn {
+      background: #1e293b;
+      color: var(--cyan);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .q-btn:active {
+      background: var(--theme);
+      color: #000;
+    }
+
+    /* Input Area respecting iPhone Home Indicator */
+    #input-row {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px calc(env(safe-area-inset-bottom) + 10px) 12px;
+      background: var(--panel);
+      border-top: 1px solid #1e293b;
+      flex-shrink: 0;
+    }
+
+    #prompt-label {
+      font-size: 13px;
+      margin-right: 8px;
+      white-space: nowrap;
+      font-weight: bold;
+    }
+
+    #cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px; /* 16px prevents iOS Safari auto-zoom on focus */
+      caret-color: var(--theme);
+    }
+
+    #send-btn {
+      background: var(--theme);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 13px;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="status-bar">
+    <span class="c-theme bold">PY-OS v4.0</span>
+    <span id="ui-dir" class="c-cyan">/home/user</span>
+    <span id="ui-coins" class="badge c-yellow">50 Coins</span>
+  </div>
+
+  <div id="terminal"></div>
+
+  <div id="quick-bar">
+    <button class="q-btn" onclick="quickRun('help')">help</button>
+    <button class="q-btn" onclick="quickRun('ls')">ls</button>
+    <button class="q-btn" onclick="quickRun('store')">store</button>
+    <button class="q-btn" onclick="quickRun('work')">work</button>
+    <button class="q-btn" onclick="quickRun('wallet')">wallet</button>
+    <button class="q-btn" onclick="fillInput('run ')">run...</button>
+    <button class="q-btn" onclick="quickRun('sudo')">sudo</button>
+    <button class="q-btn" onclick="quickRun('hack')">hack</button>
+    <button class="q-btn" onclick="quickRun('clear')">clear</button>
+  </div>
+
+  <div id="input-row">
+    <span id="prompt-label" class="c-yellow">PASS:</span>
+    <input type="text" id="cmd-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Enter password (1234)..." />
+    <button id="send-btn" onclick="handleSubmit()">↵</button>
+  </div>
+
+  <script>
+    const term = document.getElementById("terminal");
+    const input = document.getElementById("cmd-input");
+    const promptLabel = document.getElementById("prompt-label");
+    const uiDir = document.getElementById("ui-dir");
+    const uiCoins = document.getElementById("ui-coins");
+
+    const THEME_MAP = {
+      green: "#22c55e",
+      cyan: "#38bdf8",
+      yellow: "#facc15",
+      magenta: "#e879f9",
+      red: "#f87171"
+    };
+
+    const APP_STORE = {
+      rps: { price: 10, desc: "Rock, Paper, Scissors (+10 Coins)" },
+      blackjack: { price: 25, desc: "21 Card Game (Double your bet)" },
+      slots: { price: 30, desc: "Vegas Slot Machine (Jackpot +200)" },
+      decrypt: { price: 40, desc: "Crack 3-digit PIN (+40 Coins)" },
+      ai: { price: 50, desc: "PY-AI Assistant Chatbot" },
+      matrix: { price: 10, desc: "Digital Rain Visualizer" }
+    };
+
+    // Load or Initialize State
+    const defaultState = {
+      password: "1234",
+      coins: 50,
+      theme: "green",
+      installed: ["calculator", "notes", "guess"],
+      vfs: {
+        "/": { type: "dir", children: ["home", "sys"] },
+        "/home": { type: "dir", children: ["user"] },
+        "/home/user": { type: "dir", children: ["readme.txt", "todo.txt"] },
+        "/sys": { type: "dir", children: ["secret.txt"] },
+        "/home/user/readme.txt": { type: "file", content: "Welcome to PY-OS Mobile! Tap buttons above the keyboard or type 'help'." },
+        "/home/user/todo.txt": { type: "file", content: "1. Earn PyCoins with 'work'\n2. Buy apps in 'store'\n3. Explore /sys" },
+        "/sys/secret.txt": { type: "file", content: "CLASSIFIED: Root access unlocks protected files. Default password is 1234." }
+      }
+    };
+
+    let state = JSON.parse(localStorage.getItem("pyos_v4_save")) || defaultState;
+    let isLoggedIn = false;
+    let loginAttempts = 3;
+    let isRoot = false;
+    let currentDir = "/home/user";
+    let activeApp = null; // Handles interactive multi-step apps
+
+    function saveState() {
+      localStorage.setItem("pyos_v4_save", JSON.stringify(state));
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.documentElement.style.setProperty("--theme", THEME_MAP[state.theme] || "#22c55e");
+      uiDir.textContent = currentDir;
+      uiCoins.textContent = `${state.coins} Coins`;
+      if (!isLoggedIn) {
+        promptLabel.className = "c-yellow";
+        promptLabel.textContent = "PASS:";
+        input.placeholder = "Enter password (1234)...";
+      } else if (activeApp) {
+        promptLabel.className = "c-magenta";
+        promptLabel.textContent = `[${activeApp.name}]>`;
+        input.placeholder = activeApp.placeholder || "Enter input...";
+      } else {
+        const user = isRoot ? "root" : "user";
+        const sym = isRoot ? "#" : "$";
+        promptLabel.className = isRoot ? "c-red" : "c-theme";
+        promptLabel.textContent = `${user}@py-os:${sym}`;
+        input.placeholder = "Type command...";
+      }
+    }
+
+    function printLine(html = "") {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      term.appendChild(div);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+      }[tag]));
+    }
+
+    function resolvePath(target) {
+      if (!target || target === "~") return "/home/user";
+      if (target === "/") return "/";
+      if (target === "..") {
+        if (currentDir === "/") return "/";
+        const parts = currentDir.split("/").slice(0, -1);
+        return parts.length <= 1 ? "/" : parts.join("/");
+      }
+      if (target.startsWith("/")) return target.replace(/\/+$/, "") || "/";
+      return `${currentDir}/${target}`.replace(/\/+/g, "/");
+    }
+
+    function boot() {
+      updateHUD();
+      printLine(`<span class="c-theme bold">==============================</span>`);
+      printLine(`<span class="c-theme bold">  PY-OS v4.0 MOBILE KERNEL</span>`);
+      printLine(`<span class="c-theme bold">==============================</span>`);
+      printLine(`<span class="c-cyan">Mounting virtual file system... [OK]</span>`);
+      printLine(`<span class="c-cyan">Loading PyCoin ledger... [OK]</span>\n`);
+      printLine(`<span class="c-yellow">=== SECURITY GATEWAY ===</span>`);
