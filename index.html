@@ -11,7 +11,39 @@
   <meta name="theme-color" content="#0a0c10" />
   
   <!-- Inline SVG App Icon for iPhone Home Screen -->
- <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-2.png?v=2" />
+<link id="ios-icon" rel="apple-touch-icon" sizes="180x180" />
+<script>
+  (function() {
+    const c = document.createElement("canvas");
+    c.width = 180;
+    c.height = 180;
+    const ctx = c.getContext("2d");
+
+    // Solid dark background (iOS prefers opaque icons)
+    ctx.fillStyle = "#0a0c10";
+    ctx.fillRect(0, 0, 180, 180);
+
+    // Neon green inner border
+    ctx.strokeStyle = "#22c55e";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(14, 14, 152, 152);
+
+    // Crisp >_ terminal prompt symbol
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 76px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(">_", 90, 82);
+
+    // Subtle PY-OS label underneath
+    ctx.fillStyle = "#22c55e";
+    ctx.font = "bold 20px monospace";
+    ctx.fillText("PY-OS", 90, 138);
+
+    // Convert canvas to a genuine PNG and attach to apple-touch-icon
+    document.getElementById("ios-icon").href = c.toDataURL("image/png");
+  })();
+</script>
 
   <title>PY-OS v4.0 Mobile</title>
 
